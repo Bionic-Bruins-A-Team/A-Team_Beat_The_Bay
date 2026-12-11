@@ -50,14 +50,28 @@ def stop():
     lift.stop()
 
 # Claw functions
-def open_claw():
-    claw.open()
 
-def close_claw():
-    claw.close()
-    lift.spin_for(FORWARD,0.1, TURNS)
+claw_opened = False
+
+def claw_toggle():
+    global claw_opened
+    if claw_opened:
+        claw.close()
+        lift.spin_for(FORWARD,0.1, TURNS)
+        claw_opened = False
+    elif not claw_opened:
+        claw.open()
+        claw_opened = True
+    
+
+# kept for later use if needed to undo
+# def close_claw():
+#     claw.close()
+#     lift.spin_for(FORWARD,0.1, TURNS)
 
 # Toggle functions
+
+
 def open_toggle():
     toggle.open()
 
@@ -69,8 +83,8 @@ def close_toggle():
 controller.buttonL1.pressed(raise_lift)
 controller.buttonL2.pressed(lower)
 controller.buttonA.pressed(stop)
-controller.buttonR1.pressed(open_claw)
-controller.buttonR2.pressed(close_claw)
+controller.buttonR1.pressed(claw_toggle)
+# controller.buttonR2.pressed(close_claw)
 controller.buttonX.pressed(open_toggle)
 controller.buttonB.pressed(close_toggle)
 
@@ -91,11 +105,11 @@ while True:
     left_volts = fwd_volts + turn_volts
     right_volts = fwd_volts - turn_volts
 
-    # max_voltage = max(abs(left_volts), abs(right_volts))
-    # if max_voltage > 12:
-    #     scale = 12 / max_voltage
-    #     left_volts *= scale
-    #     right_volts *= scale
+    max_voltage = max(abs(left_volts), abs(right_volts))
+    if max_voltage > 12:
+        scale = 12 / max_voltage
+        left_volts *= scale
+        right_volts *= scale
 
     lmotors.spin(REVERSE, left_volts, VOLT)
     rmotors.spin(REVERSE, right_volts, VOLT)
