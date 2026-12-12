@@ -34,7 +34,7 @@ lift_1 = Motor(Ports.PORT10, GearSetting.RATIO_18_1)
 lift_2 = Motor(Ports.PORT11, GearSetting.RATIO_18_1, True)
 lift = MotorGroup(lift_1, lift_2)
 lift.set_stopping(HOLD)
-lift.set_timeout(1, SECONDS)
+lift.set_timeout(50, MSEC)
 lift.set_position(0, DEGREES)
 
 # Lift functions
@@ -50,14 +50,28 @@ def stop():
     lift.stop()
 
 # Claw functions
-def open_claw():
-    claw.open()
 
-def close_claw():
-    claw.close()
-    lift.spin_for(FORWARD,0.1, TURNS)
+claw_opened = False
+
+def claw_toggle():
+    global claw_opened
+    if claw_opened:
+        claw.close()
+        lift.spin_for(FORWARD,0.1, TURNS)
+        claw_opened = False
+    elif not claw_opened:
+        claw.open()
+        claw_opened = True
+    
+
+# kept for later use if needed to undo
+# def close_claw():
+#     claw.close()
+#     lift.spin_for(FORWARD,0.1, TURNS)
 
 # Toggle functions
+
+
 def open_toggle():
     toggle.open()
 
@@ -69,35 +83,44 @@ def close_toggle():
 controller.buttonL1.pressed(raise_lift)
 controller.buttonL2.pressed(lower)
 controller.buttonA.pressed(stop)
-controller.buttonR1.pressed(open_claw)
-controller.buttonR2.pressed(close_claw)
+controller.buttonY.pressed(claw_toggle)
+# controller.buttonR2.pressed(close_claw)
 controller.buttonX.pressed(open_toggle)
 controller.buttonB.pressed(close_toggle)
 
+# Autonomous
+def autonomous():
+    # 3.25-inch V5 wheels: 1 inch is approximately 0.098 wheel turns.
+    lmotors.spin_for(REVERSE, 0.098, TURNS, 30, VelocityUnits.PERCENT)
+    rmotors.spin_for(REVERSE, 0.098, TURNS, 30, VelocityUnits.PERCENT)
+
 # User control
-while True:
-    # Set up variables for easy access
-    fwd_back = controller.axis3.position()
-    left_right = -controller.axis1.position()
+def user_control():
+    while True:
+        # Set up variables for easy access
+        fwd_back = controller.axis3.position()
+        left_right = -controller.axis1.position()
 
-    fwd_volts = fwd_back * 0.12
-    turn_volts = left_right * 0.06
+        fwd_volts = fwd_back * 0.12
+        turn_volts = left_right * 0.06
 
-    if abs(fwd_volts) < 0.25:
-        fwd_volts = 0
-    if abs(turn_volts) < 0.25:
-        turn_volts = 0
+        if abs(fwd_volts) < 0.25:
+            fwd_volts = 0
+        if abs(turn_volts) < 0.25:
+            turn_volts = 0
 
-    left_volts = fwd_volts + turn_volts
-    right_volts = fwd_volts - turn_volts
+        left_volts = fwd_volts + turn_volts
+        right_volts = fwd_volts - turn_volts
 
-    # max_voltage = max(abs(left_volts), abs(right_volts))
-    # if max_voltage > 12:
-    #     scale = 12 / max_voltage
-    #     left_volts *= scale
-    #     right_volts *= scale
+        max_voltage = max(abs(left_volts), abs(right_volts))
+        if max_voltage > 12:
+            scale = 12 / max_voltage
+            left_volts *= scale
+            right_volts *= scale
 
-    lmotors.spin(REVERSE, left_volts, VOLT)
-    rmotors.spin(REVERSE, right_volts, VOLT)
-    
-    wait(20,MSEC)
+        lmotors.spin(REVERSE, left_volts, VOLT)
+        rmotors.spin(REVERSE, right_volts, VOLT)
+        
+        wait(20,MSEC)
+
+competition = Competition(user_control, autonomous)
