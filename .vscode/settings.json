@@ -1,5 +1,9 @@
 {
+<<<<<<< HEAD
 	"python.analysis.stubPath": "c:\\Users\\arnav\\AppData\\Roaming\\Code\\User\\globalStorage\\vexrobotics.vexcode\\sdk\\python\\V5\\V5_1_0_1_25\\vexv5\\stubs",
+=======
+	"python.analysis.stubPath": "/Users/levyz/Library/Application Support/Code/User/globalStorage/vexrobotics.vexcode/sdk/python/V5/V5_1_0_1_25/vexv5/stubs",
+>>>>>>> 33a7436a36aa182ef26faca8385cbd03d482e925
 	"python.analysis.diagnosticMode": "workspace",
 	"python.analysis.typeCheckingMode": "basic"
 }
