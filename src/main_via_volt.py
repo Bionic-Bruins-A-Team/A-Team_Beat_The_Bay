@@ -83,7 +83,7 @@ def close_toggle():
 controller.buttonL1.pressed(raise_lift)
 controller.buttonL2.pressed(lower)
 controller.buttonA.pressed(stop)
-controller.buttonR1.pressed(claw_toggle)
+controller.buttonY.pressed(claw_toggle)
 # controller.buttonR2.pressed(close_claw)
 controller.buttonX.pressed(open_toggle)
 controller.buttonB.pressed(close_toggle)
